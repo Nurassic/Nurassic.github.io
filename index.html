@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cybersecurity Assessment</title>
+  <style>
+    :root {
+      --bg: #020617;
+      --panel: rgba(15, 23, 42, 0.92);
+      --panel-2: rgba(2, 6, 23, 0.7);
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #f8fafc;
+      --accent-text: #0f172a;
+      --good: #14532d;
+      --good-text: #bbf7d0;
+      --bad: #7f1d1d;
+      --bad-text: #fecaca;
+      --warn: #78350f;
+      --warn-text: #fde68a;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .section {
+      padding: 24px;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      line-height: 1.05;
+      margin: 0;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 860px;
+      margin-top: 16px;
+      font-size: 1.05rem;
+    }
+
+    .badges, .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge, .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 24px;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: var(--panel-2);
+      padding: 20px;
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    ul.rules {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text);
+    }
+
+    ul.rules li { margin-bottom: 10px; }
+
+    .button {
+      appearance: none;
+      border: 0;
+      border-radius: 18px;
+      padding: 14px 18px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .button:hover { transform: translateY(-1px); }
+    .button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid #475569;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 24px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+    }
+
+    .timer {
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid #334155;
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text);
+    }
+
+    .timer.warn {
+      background: #451a03;
+      color: var(--warn-text);
+      border-color: #78350f;
+    }
+
+    .timer.danger {
+      background: #450a0a;
+      color: var(--bad-text);
+      border-color: #7f1d1d;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 18px; }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .small { font-size: 0.9rem; color: var(--muted); }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .question-map {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .qmap-btn {
+      height: 44px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.75);
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qmap-btn.answered {
+      background: #1e293b;
+      color: var(--text);
+      border-color: #334155;
+    }
+
+    .qmap-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: #cbd5e1;
+    }
+
+    .question-title {
+      font-size: clamp(1.4rem, 2.5vw, 2.25rem);
+      line-height: 1.2;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option {
+      width: 100%;
+      text-align: left;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.72);
+      color: var(--text);
+      padding: 18px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+      font-size: 1rem;
+    }
+
+    .option:hover {
+      border-color: #475569;
+      transform: translateY(-1px);
+    }
+
+    .option.selected {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: #cbd5e1;
+    }
+
+    .option-inner {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      margin-top: 1px;
+    }
+
+    .radio-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .results-top {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    .score {
+      text-align: right;
+    }
+
+    .score-big {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .breakdown-list { display: flex; flex-direction: column; gap: 16px; }
+
+    .review-list { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+
+    .review-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 20px;
+    }
+
+    .status-good, .status-bad, .status-warn {
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .status-good { background: #052e16; color: var(--good-text); }
+    .status-bad { background: #450a0a; color: var(--bad-text); }
+    .status-warn { background: #451a03; color: var(--warn-text); }
+
+    .review-options {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .review-option {
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.5);
+      padding: 14px;
+      font-size: 0.97rem;
+    }
+
+    .review-option.correct {
+      border-color: #166534;
+      background: rgba(5, 46, 22, 0.45);
+    }
+
+    .review-option.selected-wrong {
+      border-color: #991b1b;
+      background: rgba(69, 10, 10, 0.45);
+    }
+
+    .explanation {
+      margin-top: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.72);
+      padding: 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .layout, .results-top, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar { position: static; }
+      .score { text-align: left; }
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 14px; }
+      .section { padding: 18px; }
+      .question-map { grid-template-columns: repeat(5, 1fr); }
+      .button { width: 100%; }
+      .actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="container">
+      <section id="start-screen" class="card section">
+        <div class="badges">
+          <span class="badge">25 Questions</span>
+          <span class="badge">30 Minutes</span>
+          <span class="badge">Multiple Choice</span>
+        </div>
+
+        <h1 class="hero-title" style="margin-top: 18px;">Cybersecurity Assessment</h1>
+        <p class="subtitle">
+          Covers networking basics, authentication and access, threats, defenses, web security, incident response, policy, risk, and stronger scenario-style judgment questions.
+        </p>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-title">Included topics</div>
+            <div class="chips" id="topic-chips"></div>
+          </div>
+
+          <div class="panel stack">
+            <div>
+              <div class="panel-title">Rules</div>
+              <ul class="rules">
+                <li>The timer starts only when the person clicks Start Quiz.</li>
+                <li>The quiz auto-submits when the full 30 minutes expires.</li>
+                <li>Users can move between questions and change answers before submission.</li>
+                <li>Results include score, category breakdown, and a full answer review.</li>
+              </ul>
+            </div>
+
+            <button class="button" id="start-btn">Start Quiz</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="quiz-screen" class="hidden">
+        <div class="layout">
+          <aside class="card section sidebar">
+            <div class="stack">
+              <div class="row">
+                <h2 style="margin: 0; font-size: 1.25rem;">Cybersecurity Quiz</h2>
+                <span id="timer-pill" class="timer">30:00</span>
+              </div>
+
+              <div>
+                <div class="row small" style="margin-bottom: 10px;">
+                  <span>Progress</span>
+                  <span id="progress-label">0 / 25</span>
+                </div>
+                <div class="progress-track">
+                  <div id="progress-fill" class="progress-fill"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="panel-title">Question map</div>
+                <div id="question-map" class="question-map"></div>
+              </div>
+
+              <div class="panel">
+                <div style="font-weight: 700; margin-bottom: 8px;">Status</div>
+                <div id="unanswered-text" class="small" style="color: var(--text);"></div>
+              </div>
+
+              <button class="button" id="submit-btn">Submit Quiz</button>
+            </div>
+          </aside>
+
+          <main class="card section">
+            <div class="badges" id="question-badges"></div>
+            <h1 id="question-title" class="question-title" style="margin-top: 18px;"></h1>
+            <div id="options" class="options" style="margin-top: 22px;"></div>
+
+            <div class="actions">
+              <button class="button secondary" id="prev-btn">Previous</button>
+              <button class="button" id="next-btn">Next</button>
+            </div>
+          </main>
+        </div>
+      </section>
+
+      <section id="results-screen" class="hidden">
+        <div class="card section">
+          <div class="row" style="align-items: flex-start; flex-wrap: wrap;">
+            <div>
+              <h1 style="margin: 0; font-size: clamp(2rem, 4vw, 3rem);">Results</h1>
+              <p id="results-message" class="subtitle" style="margin-top: 10px; max-width: 720px;"></p>
+            </div>
+            <div class="score">
+              <div id="score-big" class="score-big"></div>
+              <div id="score-percent" class="small" style="margin-top: 8px;"></div>
+            </div>
+          </div>
+
+          <div class="results-top" style="margin-top: 20px;">
+            <div class="panel">
+              <div class="panel-title">Category breakdown</div>
+              <div id="category-breakdown" class="breakdown-list"></div>
+            </div>
+
+            <div class="panel stack">
+              <div>
+                <div class="panel-title">Summary</div>
+                <div id="summary-box" class="small" style="color: var(--text); line-height: 1.8;"></div>
+              </div>
+              <button class="button" id="restart-btn">Restart Quiz</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="review-list" class="review-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const QUIZ_DURATION_SECONDS = 30 * 60;
+
+    const questions = [
+      {
+        id: 1,
+        domain: "Networking and basics",
+        difficulty: "Core",
+        prompt: "Which protocol is designed to securely encrypt web traffic between a browser and a server?",
+        options: ["HTTP", "FTP", "TLS", "DNS"],
+        answer: 2,
+        explanation: "TLS provides encryption and integrity for traffic such as HTTPS sessions."
+      },
+      {
+        id: 2,
+        domain: "Networking and basics",
+        difficulty: "Core",
+        prompt: "A switch primarily forwards traffic based on which piece of information?",
+        options: ["IP address", "MAC address", "Port number", "Hostname"],
+        answer: 1,
+        explanation: "Layer 2 switches use MAC addresses to forward frames on a local network."
+      },
+      {
+        id: 3,
+        domain: "Networking and basics",
+        difficulty: "Core",
+        prompt: "What is the main purpose of DNS?",
+        options: ["To encrypt files at rest", "To translate domain names into IP addresses", "To block malicious packets", "To assign MAC addresses"],
+        answer: 1,
+        explanation: "DNS maps human-readable domain names to IP addresses so systems can locate services."
+      },
+      {
+        id: 4,
+        domain: "Networking and basics",
+        difficulty: "Core",
+        prompt: "Which port is used by HTTPS by default?",
+        options: ["22", "53", "80", "443"],
+        answer: 3,
+        explanation: "HTTPS uses TCP port 443 by default."
+      },
+      {
+        id: 5,
+        domain: "Accounts, authentication, and access",
+        difficulty: "Core",
+        prompt: "Which control best reduces the damage that can result from a stolen password?",
+        options: ["Using a longer username", "Enabling multi-factor authentication", "Changing the monitor resolution", "Disabling screen lock"],
+        answer: 1,
+        explanation: "MFA adds another factor beyond the password and is one of the most effective defenses against account takeover."
+      },
+      {
+        id: 6,
+        domain: "Accounts, authentication, and access",
+        difficulty: "Core",
+        prompt: "What does the principle of least privilege mean?",
+        options: ["Users should have full admin rights in case they need them", "Users should only get the access required for their role", "Only managers should have passwords", "Everyone should share one account for convenience"],
+        answer: 1,
+        explanation: "Least privilege limits access to what is necessary, which reduces risk and blast radius."
+      },
+      {
+        id: 7,
+        domain: "Accounts, authentication, and access",
+        difficulty: "Core",
+        prompt: "Which is the strongest password practice?",
+        options: ["Reuse one complex password everywhere", "Use short passwords and change them every week", "Use unique passwords stored in a password manager", "Write passwords on paper under the keyboard"],
+        answer: 2,
+        explanation: "Unique passwords plus a password manager sharply reduce credential reuse risk."
+      },
+      {
+        id: 8,
+        domain: "Threats and attacks",
+        difficulty: "Core",
+        prompt: "Phishing is best described as what?",
+        options: ["A physical theft of a server", "A social engineering attack that tricks users into revealing information or taking unsafe actions", "A firewall misconfiguration", "A backup failure"],
+        answer: 1,
+        explanation: "Phishing relies on deception, not technical sophistication, to trick people into compromising security."
+      },
+      {
+        id: 9,
+        domain: "Threats and attacks",
+        difficulty: "Core",
+        prompt: "Ransomware mainly aims to do what?",
+        options: ["Improve system performance", "Encrypt or lock data and demand payment", "Patch software automatically", "Monitor employee attendance"],
+        answer: 1,
+        explanation: "Ransomware commonly encrypts data or locks systems to extort payment."
+      },
+      {
+        id: 10,
+        domain: "Threats and attacks",
+        difficulty: "Core",
+        prompt: "What kind of attack attempts many passwords against one account?",
+        options: ["Password spraying", "Brute force on a single account", "DDoS", "ARP poisoning"],
+        answer: 1,
+        explanation: "A brute-force attack on one account tries many password guesses against that account."
+      },
+      {
+        id: 11,
+        domain: "Systems and defense",
+        difficulty: "Core",
+        prompt: "Why is timely patching important?",
+        options: ["It makes files smaller", "It often fixes known security vulnerabilities", "It removes the need for backups", "It disables logging"],
+        answer: 1,
+        explanation: "Patching closes known flaws that attackers actively exploit."
+      },
+      {
+        id: 12,
+        domain: "Systems and defense",
+        difficulty: "Core",
+        prompt: "Which tool is primarily designed to filter network traffic according to rules?",
+        options: ["Firewall", "Password manager", "Hypervisor", "Compiler"],
+        answer: 0,
+        explanation: "A firewall permits or blocks network traffic based on defined policies."
+      },
+      {
+        id: 13,
+        domain: "Systems and defense",
+        difficulty: "Core",
+        prompt: "What is the main benefit of regular backups?",
+        options: ["They guarantee attackers cannot get in", "They help restore data after deletion, corruption, or ransomware", "They replace antivirus", "They prevent phishing emails"],
+        answer: 1,
+        explanation: "Backups improve recovery after data loss or system compromise."
+      },
+      {
+        id: 14,
+        domain: "Web and application security",
+        difficulty: "Core",
+        prompt: "Which vulnerability often happens when untrusted input is inserted directly into a database query?",
+        options: ["Cross-site scripting", "SQL injection", "Buffer overflow", "Privilege creep"],
+        answer: 1,
+        explanation: "SQL injection occurs when user input is treated as part of a query rather than data."
+      },
+      {
+        id: 15,
+        domain: "Web and application security",
+        difficulty: "Core",
+        prompt: "Cross-site scripting (XSS) is dangerous because it can do what?",
+        options: ["Melt a hard drive", "Run attacker-controlled script in a victim's browser", "Patch a browser automatically", "Change a user's MAC address"],
+        answer: 1,
+        explanation: "XSS lets attackers execute script in the browser context of the target site."
+      },
+      {
+        id: 16,
+        domain: "Incident response and security operations",
+        difficulty: "Core",
+        prompt: "What should typically happen first after a suspected security incident is identified?",
+        options: ["Delete all logs", "Contain the threat and preserve evidence", "Publicly blame a vendor", "Turn every system off permanently"],
+        answer: 1,
+        explanation: "Containment reduces damage, and preserving evidence supports investigation and recovery."
+      },
+      {
+        id: 17,
+        domain: "Incident response and security operations",
+        difficulty: "Core",
+        prompt: "What is the main purpose of security logs?",
+        options: ["Decorating dashboards", "Providing a record for monitoring, investigation, and troubleshooting", "Blocking malicious websites by themselves", "Replacing backups"],
+        answer: 1,
+        explanation: "Logs help detect suspicious activity and reconstruct what happened."
+      },
+      {
+        id: 18,
+        domain: "Risk, policy, and judgment",
+        difficulty: "Core",
+        prompt: "Risk is commonly understood as a combination of what?",
+        options: ["Brand color and office size", "Likelihood and impact", "Password length and keyboard layout", "Speed and convenience"],
+        answer: 1,
+        explanation: "Security risk is usually assessed by considering how likely something is and how severe the outcome would be."
+      },
+      {
+        id: 19,
+        domain: "Risk, policy, and judgment",
+        difficulty: "Core",
+        prompt: "A security policy mainly exists to do what?",
+        options: ["Replace technical controls entirely", "Set expectations and rules for acceptable behavior and protection", "Guarantee there will be no incidents", "Eliminate the need for training"],
+        answer: 1,
+        explanation: "Policies define required behavior and establish guardrails, but they do not replace real controls."
+      },
+      {
+        id: 20,
+        domain: "Stronger scenario-style",
+        difficulty: "Scenario",
+        prompt: "An employee receives an email from the 'IT Team' asking them to click a link and re-enter their Microsoft 365 password because of 'urgent mailbox syncing issues.' The sender address looks slightly misspelled. What is the best response?",
+        options: ["Click immediately because it sounds urgent", "Reply with the password instead", "Verify through an official channel and report the message as phishing", "Forward it to coworkers so they are warned"],
+        answer: 2,
+        explanation: "Urgency, credential requests, and sender spoofing are phishing signs. Verification through a trusted channel is the right move."
+      },
+      {
+        id: 21,
+        domain: "Stronger scenario-style",
+        difficulty: "Scenario",
+        prompt: "A finance staff member needs temporary access to a payroll system for one task. Their manager asks you to give them permanent admin rights to avoid future delays. What is the best security decision?",
+        options: ["Grant permanent admin rights to be helpful", "Grant time-limited access appropriate for the task", "Share an existing admin account", "Disable logging so the access is private"],
+        answer: 1,
+        explanation: "Time-limited, minimum necessary access matches least privilege and reduces lingering risk."
+      },
+      {
+        id: 22,
+        domain: "Stronger scenario-style",
+        difficulty: "Scenario",
+        prompt: "A company website slows down sharply and becomes unavailable after a flood of traffic from many different IP addresses. Which incident is most likely occurring?",
+        options: ["A DDoS attack", "A backup restore", "A successful patch deployment", "Normal user growth"],
+        answer: 0,
+        explanation: "Distributed traffic floods from many sources are a classic sign of a DDoS attack."
+      },
+      {
+        id: 23,
+        domain: "Stronger scenario-style",
+        difficulty: "Scenario",
+        prompt: "A developer stores API keys directly in a public Git repository. What is the most important immediate action?",
+        options: ["Leave them there but add a warning comment", "Rotate the exposed keys and remove them from the repository history where feasible", "Rename the repository", "Compress the repository into a ZIP file"],
+        answer: 1,
+        explanation: "Once secrets are exposed, assume compromise. Rotate them first, then clean up the source and history."
+      },
+      {
+        id: 24,
+        domain: "Stronger scenario-style",
+        difficulty: "Scenario",
+        prompt: "You discover an employee laptop infected with malware and still connected to the corporate network. What is the best first action?",
+        options: ["Ignore it until the end of the day", "Disconnect or isolate the device from the network", "Post screenshots on social media", "Reboot it repeatedly and hope it clears"],
+        answer: 1,
+        explanation: "Isolation is the first containment step to stop spread and reduce ongoing damage."
+      },
+      {
+        id: 25,
+        domain: "Stronger scenario-style",
+        difficulty: "Scenario",
+        prompt: "Your team can either fix a low-impact typo on the login page or patch a known remote code execution flaw on an internet-facing server. Which should be prioritized?",
+        options: ["The typo, because users can see it", "Whichever task is faster", "The remote code execution patch, because the potential impact is far higher", "Neither, because both can wait"],
+        answer: 2,
+        explanation: "Security prioritization should focus on material risk. An internet-facing RCE is far more serious than cosmetic issues."
+      }
+    ];
+
+    const topics = [
+      "Networking and basics",
+      "Accounts, authentication, and access",
+      "Threats and attacks",
+      "Systems and defense",
+      "Web and application security",
+      "Incident response and security operations",
+      "Risk, policy, and judgment",
+      "Stronger scenario-style"
+    ];
+
+    const state = {
+      started: false,
+      submitted: false,
+      currentIndex: 0,
+      answers: {},
+      timeLeft: QUIZ_DURATION_SECONDS,
+      autoSubmitted: false,
+      timerId: null
+    };
+
+    const els = {
+      startScreen: document.getElementById("start-screen"),
+      quizScreen: document.getElementById("quiz-screen"),
+      resultsScreen: document.getElementById("results-screen"),
+      topicChips: document.getElementById("topic-chips"),
+      startBtn: document.getElementById("start-btn"),
+      timerPill: document.getElementById("timer-pill"),
+      progressLabel: document.getElementById("progress-label"),
+      progressFill: document.getElementById("progress-fill"),
+      questionMap: document.getElementById("question-map"),
+      unansweredText: document.getElementById("unanswered-text"),
+      submitBtn: document.getElementById("submit-btn"),
+      questionBadges: document.getElementById("question-badges"),
+      questionTitle: document.getElementById("question-title"),
+      options: document.getElementById("options"),
+      prevBtn: document.getElementById("prev-btn"),
+      nextBtn: document.getElementById("next-btn"),
+      resultsMessage: document.getElementById("results-message"),
+      scoreBig: document.getElementById("score-big"),
+      scorePercent: document.getElementById("score-percent"),
+      categoryBreakdown: document.getElementById("category-breakdown"),
+      summaryBox: document.getElementById("summary-box"),
+      restartBtn: document.getElementById("restart-btn"),
+      reviewList: document.getElementById("review-list")
+    };
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function getScore() {
+      return questions.reduce((score, q) => score + (state.answers[q.id] === q.answer ? 1 : 0), 0);
+    }
+
+    function answeredCount() {
+      return Object.keys(state.answers).length;
+    }
+
+    function unansweredIds() {
+      return questions.filter(q => state.answers[q.id] === undefined).map(q => q.id);
+    }
+
+    function timerClass() {
+      if (state.timeLeft <= 60) return "timer danger";
+      if (state.timeLeft <= 5 * 60) return "timer warn";
+      return "timer";
+    }
+
+    function showScreen(screen) {
+      els.startScreen.classList.add("hidden");
+      els.quizScreen.classList.add("hidden");
+      els.resultsScreen.classList.add("hidden");
+      screen.classList.remove("hidden");
+    }
+
+    function renderTopics() {
+      els.topicChips.innerHTML = topics.map(topic => `<span class="chip">${topic}</span>`).join("");
+    }
+
+    function renderQuestionMap() {
+      els.questionMap.innerHTML = questions.map((q, idx) => {
+        const active = idx === state.currentIndex ? "active" : "";
+        const answered = state.answers[q.id] !== undefined ? "answered" : "";
+        return `<button class="qmap-btn ${active} ${answered}" data-index="${idx}">${q.id}</button>`;
+      }).join("");
+
+      els.questionMap.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.currentIndex = Number(btn.dataset.index);
+          renderQuiz();
+        });
+      });
+    }
+
+    function renderBadges(question) {
+      els.questionBadges.innerHTML = `
+        <span class="badge">Question ${state.currentIndex + 1} of ${questions.length}</span>
+        <span class="badge">${question.domain}</span>
+        <span class="badge">${question.difficulty}</span>
+      `;
+    }
+
+    function renderOptions(question) {
+      const selected = state.answers[question.id];
+
+      els.options.innerHTML = question.options.map((option, index) => {
+        const isSelected = selected === index;
+        return `
+          <button class="option ${isSelected ? "selected" : ""}" data-option="${index}">
+            <div class="option-inner">
+              <span class="radio">${isSelected ? '<span class="radio-dot"></span>' : ''}</span>
+              <span>${option}</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      els.options.querySelectorAll(".option").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.answers[question.id] = Number(btn.dataset.option);
+          renderQuiz();
+        });
+      });
+    }
+
+    function renderSidebar() {
+      const count = answeredCount();
+      const progress = (count / questions.length) * 100;
+      els.timerPill.textContent = formatTime(state.timeLeft);
+      els.timerPill.className = timerClass();
+      els.progressLabel.textContent = `${count} / ${questions.length}`;
+      els.progressFill.style.width = `${progress}%`;
+      const missing = unansweredIds();
+      els.unansweredText.textContent = missing.length ? `Unanswered: ${missing.join(", ")}` : "Unanswered: None";
+      renderQuestionMap();
+    }
+
+    function renderQuiz() {
+      const question = questions[state.currentIndex];
+      renderSidebar();
+      renderBadges(question);
+      els.questionTitle.textContent = question.prompt;
+      renderOptions(question);
+      els.prevBtn.disabled = state.currentIndex === 0;
+      els.nextBtn.disabled = state.currentIndex === questions.length - 1;
+    }
+
+    function getCategoryStats() {
+      const stats = {};
+      for (const q of questions) {
+        if (!stats[q.domain]) {
+          stats[q.domain] = { total: 0, correct: 0 };
+        }
+        stats[q.domain].total += 1;
+        if (state.answers[q.id] === q.answer) {
+          stats[q.domain].correct += 1;
+        }
+      }
+      return stats;
+    }
+
+    function renderResults() {
+      const score = getScore();
+      const percent = Math.round((score / questions.length) * 100);
+      const answered = answeredCount();
+      const stats = getCategoryStats();
+
+      els.resultsMessage.textContent = state.autoSubmitted
+        ? "Time expired, so the quiz was submitted automatically."
+        : "Quiz submitted successfully.";
+
+      els.scoreBig.textContent = `${score} / ${questions.length}`;
+      els.scorePercent.textContent = `${percent}%`;
+
+      els.categoryBreakdown.innerHTML = Object.entries(stats).map(([domain, value]) => {
+        const domainPercent = (value.correct / value.total) * 100;
+        return `
+          <div>
+            <div class="row small" style="margin-bottom: 8px; color: var(--text);">
+              <span>${domain}</span>
+              <span>${value.correct} / ${value.total}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${domainPercent}%;"></div></div>
+          </div>
+        `;
+      }).join("");
+
+      els.summaryBox.innerHTML = `
+        <div>Answered: ${answered} / ${questions.length}</div>
+        <div>Unanswered at submission: ${questions.length - answered}</div>
+        <div>Time remaining: ${formatTime(state.timeLeft)}</div>
+      `;
+
+      els.reviewList.innerHTML = questions.map(q => {
+        const selected = state.answers[q.id];
+        const isCorrect = selected === q.answer;
+        const wasAnswered = selected !== undefined;
+        const statusClass = isCorrect ? "status-good" : wasAnswered ? "status-bad" : "status-warn";
+        const statusText = isCorrect ? "Correct" : wasAnswered ? "Incorrect" : "Unanswered";
+
+        const optionsHtml = q.options.map((option, idx) => {
+          let cls = "review-option";
+          let label = "";
+          if (idx === q.answer) {
+            cls += " correct";
+            label = "Correct answer";
+          } else if (idx === selected) {
+            cls += " selected-wrong";
+            label = "Your choice";
+          }
+          return `
+            <div class="${cls}">
+              <div class="row" style="align-items:flex-start;">
+                <span>${option}</span>
+                <span class="small">${label}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="review-card">
+            <div class="badges">
+              <span class="badge">Q${q.id}</span>
+              <span class="badge">${q.domain}</span>
+              <span class="badge">${q.difficulty}</span>
+              <span class="${statusClass}">${statusText}</span>
+            </div>
+            <div style="font-size:1.08rem; margin-top:14px;">${q.prompt}</div>
+            <div class="review-options">${optionsHtml}</div>
+            <div class="explanation"><strong>Why:</strong> ${q.explanation}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function clearTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function submitQuiz(auto = false) {
+      clearTimer();
+      state.submitted = true;
+      state.autoSubmitted = auto;
+      renderResults();
+      showScreen(els.resultsScreen);
+    }
+
+    function startQuiz() {
+      state.started = true;
+      state.submitted = false;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.timeLeft = QUIZ_DURATION_SECONDS;
+      state.autoSubmitted = false;
+      clearTimer();
+
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          renderQuiz();
+          submitQuiz(true);
+          return;
+        }
+        renderQuiz();
+      }, 1000);
+
+      renderQuiz();
+      showScreen(els.quizScreen);
+    }
+
+    function restartQuiz() {
+      clearTimer();
+      state.started = false;
+      state.submitted = false;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.timeLeft = QUIZ_DURATION_SECONDS;
+      state.autoSubmitted = false;
+      showScreen(els.startScreen);
+    }
+
+    els.startBtn.addEventListener("click", startQuiz);
+    els.submitBtn.addEventListener("click", () => submitQuiz(false));
+    els.prevBtn.addEventListener("click", () => {
+      state.currentIndex = Math.max(0, state.currentIndex - 1);
+      renderQuiz();
+    });
+    els.nextBtn.addEventListener("click", () => {
+      state.currentIndex = Math.min(questions.length - 1, state.currentIndex + 1);
+      renderQuiz();
+    });
+    els.restartBtn.addEventListener("click", restartQuiz);
+
+    renderTopics();
+    showScreen(els.startScreen);
+  </script>
+</body>
+</html>
